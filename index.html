@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeBook - 密码管理器</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23175DDC'/><text x='50' y='70' font-size='60' text-anchor='middle' fill='white'>🛡️</text></svg>">
+</head>
+<body>
+    <!-- 登录界面 -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <div class="login-logo">
+                <div class="logo-icon">🛡️</div>
+                <h1>CodeBook</h1>
+                <p class="login-subtitle">安全密码管理器</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="master-password">主密码</label>
+                    <div class="password-input-wrapper">
+                        <input type="password" id="master-password" placeholder="输入主密码" autocomplete="off" autofocus>
+                        <button type="button" class="toggle-password" id="toggle-master-pwd">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group hidden" id="confirm-group">
+                    <label for="confirm-password">确认主密码</label>
+                    <input type="password" id="confirm-password" placeholder="再次输入主密码">
+                </div>
+                <div id="login-error" class="error-message"></div>
+                <button type="submit" class="btn-submit" id="login-btn">解锁</button>
+            </form>
+            <div class="login-footer">
+                <p>数据仅存储在本地浏览器中</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="app" class="app hidden">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="app-logo">
+                    <span class="logo-icon">🛡️</span>
+                    <span class="logo-text">CodeBook</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-item active" data-filter="all">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        <span>所有项目</span>
+                        <span class="badge" id="count-all">0</span>
+                    </div>
+                    <div class="nav-item" data-filter="login">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>登录信息</span>
+                        <span class="badge" id="count-login">0</span>
+                    </div>
+                    <div class="nav-item" data-filter="card">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                            <line x1="1" y1="10" x2="23" y2="10"></line>
+                        </svg>
+                        <span>银行卡</span>
+                        <span class="badge" id="count-card">0</span>
+                    </div>
+                    <div class="nav-item" data-filter="note">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="16" y1="13" x2="8" y2="13"></line>
+                            <line x1="16" y1="17" x2="8" y2="17"></line>
+                            <polyline points="10 9 9 9 8 9"></polyline>
+                        </svg>
+                        <span>安全笔记</span>
+                        <span class="badge" id="count-note">0</span>
+                    </div>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">收藏夹</div>
+                    <div class="nav-item" data-filter="favorite">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                        <span>收藏</span>
+                        <span class="badge" id="count-favorite">0</span>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-icon" id="btn-import" title="导入">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="btn-export" title="导出">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="btn-generator" title="密码生成器">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                </button>
+                <button class="btn-icon" id="btn-lock" title="锁定">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部工具栏 -->
+            <header class="toolbar">
+                <div class="toolbar-left">
+                    <h2 id="current-view-title">所有项目</h2>
+                </div>
+                <div class="toolbar-center">
+                    <div class="search-wrapper">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input type="text" id="search-input" placeholder="搜索保险库...">
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn-primary" id="btn-add">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>添加项目</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 内容列表 -->
+            <div class="content-area">
+                <div id="items-list" class="items-list">
+                    <!-- 列表项将在这里动态生成 -->
+                </div>
+
+                <!-- 空状态 -->
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </div>
+                    <h3>保险库为空</h3>
+                    <p>添加您的第一个密码项目开始使用</p>
+                    <button class="btn-primary" id="btn-add-empty">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        添加项目
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- 详情面板 -->
+        <aside id="detail-panel" class="detail-panel hidden">
+            <div class="detail-header">
+                <div class="detail-title">
+                    <div class="detail-icon" id="detail-icon">🔐</div>
+                    <h3 id="detail-name">项目名称</h3>
+                </div>
+                <div class="detail-actions">
+                    <button class="btn-icon" id="btn-edit" title="编辑">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </button>
+                    <button class="btn-icon" id="btn-favorite" title="收藏">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                        </svg>
+                    </button>
+                    <button class="btn-icon danger" id="btn-delete" title="删除">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+                    <button class="btn-icon" id="btn-close-detail" title="关闭">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="detail-body" id="detail-body">
+                <!-- 详情内容将在这里动态生成 -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- 添加/编辑模态框 -->
+    <div id="modal-add" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="modal-add-title">添加项目</h2>
+                <button class="btn-icon" id="close-add-modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <form id="add-form">
+                <input type="hidden" id="item-id">
+
+                <div class="form-group">
+                    <label for="item-type">类型</label>
+                    <select id="item-type">
+                        <option value="login">登录信息</option>
+                        <option value="card">银行卡</option>
+                        <option value="note">安全笔记</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-name">名称 *</label>
+                    <input type="text" id="item-name" placeholder="例如：GitHub" required>
+                </div>
+
+                <!-- 登录信息字段 -->
+                <div id="login-fields" class="type-fields">
+                    <div class="form-group">
+                        <label for="item-url">网址</label>
+                        <input type="url" id="item-url" placeholder="https://example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="item-username">用户名</label>
+                        <input type="text" id="item-username" placeholder="输入用户名或邮箱">
+                    </div>
+                    <div class="form-group">
+                        <label for="item-password">密码</label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="item-password" placeholder="输入密码">
+                            <button type="button" class="toggle-password" id="toggle-item-pwd">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                    <circle cx="12" cy="12" r="3"></circle>
+                                </svg>
+                            </button>
+                            <button type="button" class="btn-generate" id="btn-generate-pwd" title="生成密码">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="16 18 22 12 16 6"></polyline>
+                                    <polyline points="8 6 2 12 8 18"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="pwd-strength" class="password-strength"></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="item-totp">验证码 (TOTP)</label>
+                        <input type="text" id="item-totp" placeholder="otpauth://totp/...">
+                    </div>
+                </div>
+
+                <!-- 银行卡字段 -->
+                <div id="card-fields" class="type-fields hidden">
+                    <div class="form-group">
+                        <label for="card-number">卡号</label>
+                        <input type="text" id="card-number" placeholder="**** **** **** ****" maxlength="19">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="card-expiry">有效期</label>
+                            <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="card-cvv">CVV</label>
+                            <input type="password" id="card-cvv" placeholder="***" maxlength="4">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="card-holder">持卡人姓名</label>
+                        <input type="text" id="card-holder" placeholder="姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="card-issuer">发卡行</label>
+                        <input type="text" id="card-issuer" placeholder="银行名称">
+                    </div>
+                </div>
+
+                <!-- 安全笔记字段 -->
+                <div id="note-fields" class="type-fields hidden">
+                    <div class="form-group">
+                        <label for="note-content">笔记内容</label>
+                        <textarea id="note-content" rows="8" placeholder="输入安全笔记内容..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 通用字段 -->
+                <div class="form-group">
+                    <label for="item-notes">备注</label>
+                    <textarea id="item-notes" rows="3" placeholder="可选备注信息"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="item-favorite">
+                        添加到收藏夹
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" id="btn-cancel-add">取消</button>
+                    <button type="submit" class="btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 导入模态框 -->
+    <div id="modal-import" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-container modal-sm">
+            <div class="modal-header">
+                <h2>导入数据</h2>
+                <button class="btn-icon" id="close-import-modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="import-content">
+                <div class="import-options">
+                    <button class="import-option" id="import-csv-btn">
+                        <div class="import-icon">📄</div>
+                        <div>
+                            <h4>CSV 文件</h4>
+                            <p>通用 CSV 格式</p>
+                        </div>
+                    </button>
+                    <button class="import-option" id="import-json-btn">
+                        <div class="import-icon">📋</div>
+                        <div>
+                            <h4>JSON 文件</h4>
+                            <p>CodeBook JSON 格式</p>
+                        </div>
+                    </button>
+                    <button class="import-option" id="import-bitwarden-btn">
+                        <div class="import-icon">🛡️</div>
+                        <div>
+                            <h4>Bitwarden</h4>
+                            <p>Bitwarden 导出格式</p>
+                        </div>
+                    </button>
+                </div>
+                <div class="import-info">
+                    <p><strong>CSV 格式:</strong> name, type, url, username, password, notes</p>
+                    <p><strong>JSON 格式:</strong> [{name, type, url, username, password, notes}, ...]</p>
+                </div>
+                <input type="file" id="file-input" accept=".csv,.json" class="hidden">
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出模态框 -->
+    <div id="modal-export" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-container modal-sm">
+            <div class="modal-header">
+                <h2>导出数据</h2>
+                <button class="btn-icon" id="close-export-modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="export-content">
+                <button class="export-option" id="export-csv-btn">
+                    <span class="export-icon">📄</span>
+                    <span>导出为 CSV</span>
+                </button>
+                <button class="export-option" id="export-json-btn">
+                    <span class="export-icon">📋</span>
+                    <span>导出为 JSON</span>
+                </button>
+                <p class="export-warning">⚠️ 导出的文件包含敏感信息，请妥善保管</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 密码生成器模态框 -->
+    <div id="modal-generator" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-container modal-sm">
+            <div class="modal-header">
+                <h2>密码生成器</h2>
+                <button class="btn-icon" id="close-generator-modal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="generator-content">
+                <div class="generated-password-box">
+                    <input type="text" id="generated-password" readonly>
+                    <button class="btn-icon" id="copy-generated" title="复制">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                    <button class="btn-icon" id="regenerate" title="重新生成">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="generator-options">
+                    <div class="option-group">
+                        <label>密码类型</label>
+                        <div class="type-buttons">
+                            <button class="type-btn active" data-type="password">密码</button>
+                            <button class="type-btn" data-type="passphrase">密码短语</button>
+                        </div>
+                    </div>
+                    <div class="option-group">
+                        <div class="option-header">
+                            <label>长度</label>
+                            <span id="length-display">16</span>
+                        </div>
+                        <input type="range" id="gen-length" min="8" max="64" value="16">
+                    </div>
+                    <div class="option-group" id="password-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="gen-uppercase" checked>
+                            <span>大写字母 (A-Z)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="gen-lowercase" checked>
+                            <span>小写字母 (a-z)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="gen-numbers" checked>
+                            <span>数字 (0-9)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="gen-symbols" checked>
+                            <span>特殊符号 (!@#$%)</span>
+                        </label>
+                    </div>
+                    <div class="option-group hidden" id="passphrase-options">
+                        <div class="form-group">
+                            <label>分隔符</label>
+                            <select id="gen-separator">
+                                <option value="-">连字符 (-)</option>
+                                <option value=".">句号 (.)</option>
+                                <option value="_">下划线 (_)</option>
+                                <option value=" ">空格</option>
+                            </select>
+                        </div>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="gen-capitalize" checked>
+                            <span>首字母大写</span>
+                        </label>
+                    </div>
+                    <button class="btn-primary btn-full" id="btn-use-password">使用此密码</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
